@@ -31,6 +31,30 @@
 3. `@SpringBootTest(webEnvironment = RANDOM_PORT)` kiểm tra startup theo cách nào?
 4. Spring Boot lấy thông tin kết nối để cấu hình datasource từ đâu?
 
+## v0.0.3 — Database Foundation
+
+**Code/file chính.** `V1__create_schema.sql` tạo bốn bảng cùng khóa ngoại, unique constraint và index. `V2__seed_reference_data.sql` thêm ba sản phẩm và ba bộ phận demo. Các package `entity` và `repository` ánh xạ schema sang Spring Data JPA.
+
+**Luồng xử lý (Feynman).** Khi ứng dụng kết nối MySQL, Flyway đọc lịch sử migration và chỉ chạy các phiên bản còn thiếu. Hibernate kiểm tra mapping với schema đã tạo. Repository dùng mapping đó để lưu và đọc Ticket cùng các bản phân tích liên quan.
+
+**Java.** Ticket mới khởi tạo với `NEW` và `MEDIUM`. Mapping lưu enum theo tên. `Instant` biểu diễn thời điểm tạo và cập nhật do Hibernate gán khi ghi dữ liệu.
+
+**Spring Boot.** Spring Boot khởi tạo Flyway trước Hibernate. `ddl-auto=validate` giúp phát hiện khác biệt giữa entity và schema khi khởi động. `@DataJpaTest` chạy repository tests trên datasource MySQL được cấu hình và rollback thay đổi dữ liệu sau từng test.
+
+**SQL/JPA.** Khóa ngoại yêu cầu mỗi Ticket thuộc một sản phẩm và mỗi bản phân tích đề xuất một bộ phận hợp lệ. Cột `department_id` của Ticket có thể để trống khi chưa phân công. Index `(ticket_id, created_at, id)` hỗ trợ tra lịch sử phân tích theo Ticket và thời điểm.
+
+**Vì sao chọn thiết kế này.** Quan hệ `ManyToOne` một chiều giúp đọc trực tiếp thực thể liên quan từ bản ghi có khóa ngoại. Mỗi lần phân tích tạo một bản ghi riêng, nên cùng một Ticket có thể giữ nhiều đề xuất mà vẫn giữ trạng thái và mức ưu tiên hiện tại.
+
+**Lỗi gặp và cách xử lý.** Bước kiểm tra SQL thủ công ban đầu dừng trước khi chạy Maven. Chạy script kiểm tra từ file và chuyển hướng stdin của `docker compose exec -T` giúp tách luồng nhập của Docker khỏi script.
+
+**Test đã chạy và kết quả.** Flyway áp dụng V1 và V2 trên MySQL 8.4.13 có schema trống. `./mvnw clean test` và `./mvnw package` đều pass sáu test, gồm một smoke test và năm repository tests. Executable JAR khởi động hai lần trên cùng database. Hai migration, ba sản phẩm và ba bộ phận giữ nguyên, và dữ liệu nghiệp vụ do test tạo được rollback.
+
+**Câu hỏi phỏng vấn.**
+1. Flyway dùng `flyway_schema_history` để xác định migration cần chạy như thế nào?
+2. Vì sao vẫn cần khóa ngoại khi entity đã khai báo quan hệ `ManyToOne`?
+3. Lưu enum theo tên ảnh hưởng thế nào khi đổi tên một hằng enum?
+4. Vì sao gọi `flush` và `clear` trước khi kiểm tra dữ liệu vừa lưu?
+
 ## Mẫu ghi sau mỗi milestone
 ### vX.Y.Z — Tên milestone
 **Code/file chính:** ...
