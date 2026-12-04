@@ -1,6 +1,10 @@
 spring:
   application:
     name: smart-ticket
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+      fail-on-numbers-for-enums: true
   datasource:
     url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_DATABASE}
     username: ${MYSQL_USER}

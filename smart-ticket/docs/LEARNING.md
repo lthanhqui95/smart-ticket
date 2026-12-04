@@ -55,6 +55,30 @@
 3. Lưu enum theo tên ảnh hưởng thế nào khi đổi tên một hằng enum?
 4. Vì sao gọi `flush` và `clear` trước khi kiểm tra dữ liệu vừa lưu?
 
+## v0.0.4 — Ticket Management
+
+**Code/file chính.** `TicketController` nhận HTTP request và kiểm tra DTO. `TicketService` quản lý transaction và tra cứu danh mục. `Ticket` kiểm tra cặp trạng thái và cập nhật phân công. `TicketRepository` tìm kiếm trên MySQL và khóa bản ghi khi chỉnh sửa.
+
+**Luồng xử lý (Feynman).** Khi tạo Ticket, DTO bỏ khoảng trắng hai đầu trước khi Spring kiểm tra độ dài. Service tìm sản phẩm, lưu Ticket với giá trị mặc định và trả dữ liệu đã lưu. Khi sửa, service khóa Ticket và dùng dữ liệu vừa đọc để quyết định thay đổi.
+
+**Java.** Dùng record cho DTO request và response. Dùng switch expression trong `Ticket.changeStatus` để thể hiện các trạng thái đích hợp lệ từ từng trạng thái hiện tại.
+
+**Spring Boot.** Bean Validation kiểm tra DTO và tham số HTTP. `@RestControllerAdvice` chuyển lỗi thành JSON có mã ổn định. Hai API `PATCH` chạy trong transaction và flush thay đổi trước khi dựng response để lấy `updatedAt` mới.
+
+**SQL/JPA.** Truy vấn danh sách kết hợp điều kiện tìm chuỗi con và bộ lọc theo enum, sản phẩm. `@EntityGraph` lấy sản phẩm và bộ phận cùng Ticket để tránh N+1. Sắp xếp theo `createdAt` rồi `id` để giữ thứ tự khi trùng thời điểm. Các ký tự `%`, `_` và ký tự escape `!` trong từ khóa được xử lý như văn bản.
+
+**Vì sao chọn thiết kế này.** Khóa ghi giúp hai yêu cầu sửa cùng một Ticket lần lượt kiểm tra trạng thái mới nhất. Test đồng thời xác minh hai yêu cầu cùng chuyển `NEW → IN_PROGRESS` nhận một phản hồi `200` và một phản hồi `409`.
+
+**Lỗi gặp và cách xử lý.** Jackson có thể ép mã dạng số thập phân sang số nguyên và số sang ordinal của enum. API cấu hình từ chối cả hai kiểu ép và có kiểm thử để bảo vệ trường hợp này.
+
+**Test đã chạy và kết quả.** `./mvnw clean test` và `./mvnw package` đều pass 39 test trên MySQL riêng, gồm 17 API test, 16 trường hợp chuyển trạng thái và 6 test hiện có. Executable JAR phản hồi đúng khi gọi cả năm API qua HTTP.
+
+**Câu hỏi phỏng vấn.**
+1. Vì sao cần kiểm tra độ dài sau khi bỏ khoảng trắng?
+2. Entity graph giúp xử lý N+1 trong truy vấn danh sách như thế nào?
+3. Nếu hai client gửi cập nhật trên cùng Ticket, khóa ghi thay đổi thứ tự kiểm tra ra sao?
+4. Tại sao cần thêm `id` làm tiêu chí sắp xếp khi đã có `createdAt`?
+
 ## Mẫu ghi sau mỗi milestone
 ### vX.Y.Z — Tên milestone
 **Code/file chính:** ...

@@ -2,6 +2,7 @@ package com.bitsbok.smartticket.entity;
 
 import com.bitsbok.smartticket.enums.TicketPriority;
 import com.bitsbok.smartticket.enums.TicketStatus;
+import com.bitsbok.smartticket.exception.TicketException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -77,6 +78,37 @@ public class Ticket {
         this.product = product;
         this.title = title;
         this.description = description;
+    }
+
+    /**
+     * Chuyển Ticket sang trạng thái kế tiếp hợp lệ trong luồng xử lý.
+     *
+     * @param nextStatus trạng thái cần chuyển đến
+     * @throws TicketException nếu cặp trạng thái hiện tại và kế tiếp không được phép
+     */
+    public void changeStatus(TicketStatus nextStatus) {
+        boolean allowed = switch (status) {
+            case NEW -> nextStatus == TicketStatus.IN_PROGRESS;
+            case IN_PROGRESS -> nextStatus == TicketStatus.RESOLVED;
+            case RESOLVED -> nextStatus == TicketStatus.CLOSED || nextStatus == TicketStatus.IN_PROGRESS;
+            case CLOSED -> false;
+        };
+        if (!allowed) {
+            throw new TicketException(TicketException.Code.INVALID_STATUS_TRANSITION,
+                    "Không thể chuyển trạng thái từ %s sang %s.".formatted(status, nextStatus));
+        }
+        status = nextStatus;
+    }
+
+    /**
+     * Lưu mức ưu tiên và bộ phận đã được xác minh cho việc phân công thủ công.
+     *
+     * @param priority mức ưu tiên mới
+     * @param department bộ phận phụ trách mới
+     */
+    public void assign(TicketPriority priority, Department department) {
+        this.priority = priority;
+        this.department = department;
     }
 
     public Long getId() {
