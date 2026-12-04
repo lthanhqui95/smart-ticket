@@ -41,17 +41,30 @@ Tạo package khi có code thật; không tạo class placeholder hay mapper lay
 
 Quan hệ: Product 1–N Ticket; Department 1–N Ticket; Ticket 1–N AiAnalysis; Department 1–N AiAnalysis (đề xuất). Không lưu dữ liệu đầu ra AI chưa validate vào bảng phân tích hợp lệ. Flyway quản lý schema và seed danh mục demo; không dùng `ddl-auto=create/update` ở runtime.
 
-## 5. API dự kiến (chốt chi tiết trong v0.0.4)
+## 5. Ticket API v0.0.4
+
 | Method | Endpoint | Mục đích |
 | --- | --- | --- |
-| POST | `/api/tickets` | Tạo Ticket |
-| GET | `/api/tickets` | Phân trang, tìm kiếm, lọc |
-| GET | `/api/tickets/{id}` | Chi tiết |
-| PATCH | `/api/tickets/{id}/status` | Chuyển trạng thái |
-| PATCH | `/api/tickets/{id}/assignment` | Gán priority và department thủ công |
-| POST | `/api/tickets/{id}/analyze` | Phân tích AI |
-| POST | `/api/tickets/{id}/confirm-analysis` | Xác nhận/điều chỉnh đề xuất |
-| GET | `/api/dashboard/summary` | Thống kê |
+| POST | `/api/tickets` | Body gồm `productId`, `title`, `description`. Trả `201 Created`, header `Location` và Ticket vừa lưu. |
+| GET | `/api/tickets` | Trả `200 OK` với trang Ticket theo tham số bên dưới. |
+| GET | `/api/tickets/{id}` | Trả `200 OK` với chi tiết Ticket. |
+| PATCH | `/api/tickets/{id}/status` | Body gồm `status`. Trả `200 OK` với Ticket sau khi chuyển trạng thái. |
+| PATCH | `/api/tickets/{id}/assignment` | Body gồm cả `priority` và `departmentId`. Trả `200 OK` với Ticket sau khi phân công. |
+
+Ticket JSON gồm `id`, `title`, `description`, `product`, `department`, `status`, `priority`, `createdAt` và `updatedAt`. `product` và `department` có trường `id` và `name`. `department` là `null` khi chưa phân công. Thời điểm dùng chuỗi ISO 8601. Mã bản ghi là số nguyên dương. Các giá trị enum dùng tên như `IN_PROGRESS` và `HIGH`.
+
+Danh sách nhận `q` để tìm chuỗi con trong tiêu đề hoặc mô tả, bỏ khoảng trắng hai đầu và không phân biệt hoa thường. `status`, `priority` và `productId` có thể kết hợp. `page` bắt đầu ở `0`. `size` mặc định `20`, trong khoảng `1–100`. Sắp xếp `createdAt DESC, id DESC`. JSON phân trang gồm `content`, `page`, `size`, `totalElements` và `totalPages`.
+
+Lỗi Ticket API trả JSON gồm `code` và `message`.
+
+| HTTP status | Code | Trường hợp |
+| --- | --- | --- |
+| `400` | `INVALID_REQUEST` | JSON hoặc tham số không hợp lệ. |
+| `400` | `PRODUCT_NOT_FOUND`, `DEPARTMENT_NOT_FOUND` | Mã danh mục không tồn tại. |
+| `404` | `TICKET_NOT_FOUND` | Ticket không tồn tại. |
+| `409` | `INVALID_STATUS_TRANSITION` | Cặp trạng thái không được phép. |
+
+Các endpoint dự kiến tiếp theo gồm `POST /api/tickets/{id}/analyze` ở v0.0.5, `POST /api/tickets/{id}/confirm-analysis` ở v0.0.6 và `GET /api/dashboard/summary` ở v0.0.7.
 
 REST JSON cho API; Thymeleaf dùng endpoint/controller riêng nếu cần. Không phát triển hai bộ business logic trùng nhau.
 

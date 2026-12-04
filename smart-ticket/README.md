@@ -2,7 +2,7 @@
 
 **SmartTicket** là dự án demo hỗ trợ tiếp nhận, phân loại và xử lý yêu cầu hỗ trợ phần mềm, với AI đưa ra đề xuất để nhân viên kiểm duyệt. Mục tiêu: ôn Java 21 / Spring Boot / MySQL và trình bày năng lực tự động hóa một quy trình thực tế khi phỏng vấn.
 
-> **Trạng thái: v0.0.3 — Database Foundation.** Flyway tạo schema và seed danh mục sản phẩm, bộ phận. Spring Data JPA đọc và ghi dữ liệu trên MySQL.
+> **Trạng thái: v0.0.4 — Ticket Management.** REST API hỗ trợ tạo, xem, tìm kiếm, lọc, chuyển trạng thái và phân công Ticket.
 
 ## Phạm vi V1
 1. Tạo Ticket.
@@ -56,6 +56,31 @@ Cần JDK 21, Docker Engine và Docker Compose v2. Chạy các lệnh bên dư�
 
    HTTP server mặc định dùng cổng `8080`. Có thể đặt `SERVER_PORT=8090` trước lệnh chạy nếu cổng `8080` đang được dùng.
 
+## Gọi Ticket API
+
+Sau khi ứng dụng khởi động, tạo Ticket bằng sản phẩm có `id=1` trong database mới từ Flyway seed.
+
+```bash
+api=http://localhost:8080/api/tickets
+curl -i -X POST "$api" -H 'Content-Type: application/json' \
+  -d '{"productId":1,"title":"Lỗi thanh toán","description":"Giao dịch dừng ở bước xác nhận."}'
+```
+
+Lấy `id` từ phản hồi `201 Created` và gán vào `ticket_id`. Các ví dụ kế tiếp dùng bộ phận có `id=2` từ seed.
+
+```bash
+ticket_id=1
+curl "$api/$ticket_id"
+curl -X PATCH "$api/$ticket_id/status" -H 'Content-Type: application/json' \
+  -d '{"status":"IN_PROGRESS"}'
+curl -X PATCH "$api/$ticket_id/assignment" -H 'Content-Type: application/json' \
+  -d '{"priority":"HIGH","departmentId":2}'
+curl --get "$api" --data-urlencode 'q=thanh toán' \
+  --data 'status=IN_PROGRESS&priority=HIGH&productId=1&page=0&size=20'
+```
+
+Xem tham số, trường phản hồi và mã lỗi trong [ARCHITECTURE.md](docs/ARCHITECTURE.md#5-ticket-api-v004).
+
 ## Kiểm thử và đóng gói
 
 Từ thư mục chứa `pom.xml` và `.env`, chạy test và build trên MySQL riêng ở cổng `3307`. Compose project `smart-ticket-test` có volume riêng. Nếu cổng này đang được dùng, đổi `MYSQL_PORT` trong đoạn lệnh.
@@ -74,9 +99,9 @@ Từ thư mục chứa `pom.xml` và `.env`, chạy test và build trên MySQL r
 )
 ```
 
-Smoke test khởi động HTTP server trên cổng ngẫu nhiên và chạy `SELECT 1`. Repository tests kiểm tra seed, đọc ghi entity, unique constraint và khóa ngoại. Spring rollback các thay đổi dữ liệu của repository tests sau mỗi test. Dùng `docker compose -p smart-ticket-test down` để dừng MySQL test.
+Smoke test khởi động HTTP server trên cổng ngẫu nhiên và chạy `SELECT 1`. Repository tests kiểm tra schema và seed. Ticket tests kiểm tra 16 cặp trạng thái, hợp đồng REST, phân trang và cập nhật đồng thời. Dùng `docker compose -p smart-ticket-test down` để dừng MySQL test.
 
-Sau khi build, dùng cấu hình và MySQL của phần **Chạy local** để chạy `java -jar target/smart-ticket-0.0.3.jar`. Dừng ứng dụng đang chạy bằng Ctrl+C nếu cần dùng lại cùng cổng HTTP.
+Sau khi build, dùng cấu hình và MySQL của phần **Chạy local** để chạy `java -jar target/smart-ticket-0.0.4.jar`. Dừng ứng dụng đang chạy bằng Ctrl+C nếu cần dùng lại cùng cổng HTTP.
 
 Dùng `docker compose down` để dừng MySQL và giữ dữ liệu local. MySQL dùng các biến khởi tạo tài khoản khi volume còn trống. Nếu đã có dữ liệu, việc sửa mật khẩu trong `.env` cần đi kèm cập nhật mật khẩu trong MySQL.
 
