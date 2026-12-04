@@ -2,7 +2,7 @@
 
 **SmartTicket** là dự án demo hỗ trợ tiếp nhận, phân loại và xử lý yêu cầu hỗ trợ phần mềm, với AI đưa ra đề xuất để nhân viên kiểm duyệt. Mục tiêu: ôn Java 21 / Spring Boot / MySQL và trình bày năng lực tự động hóa một quy trình thực tế khi phỏng vấn.
 
-> **Trạng thái: v0.0.2 — Application Foundation.** Spring Boot khởi động được và kết nối MySQL qua Docker Compose. Schema và dữ liệu demo thuộc v0.0.3.
+> **Trạng thái: v0.0.3 — Database Foundation.** Flyway tạo schema và seed danh mục sản phẩm, bộ phận. Spring Data JPA đọc và ghi dữ liệu trên MySQL.
 
 ## Phạm vi V1
 1. Tạo Ticket.
@@ -52,19 +52,31 @@ Cần JDK 21, Docker Engine và Docker Compose v2. Chạy các lệnh bên dư�
    ./mvnw spring-boot:run
    ```
 
-   Kiểm tra dòng `Started SmartTicketApplication` trong log. HTTP server mặc định dùng cổng `8080`. Có thể đặt `SERVER_PORT=8090` trước lệnh chạy nếu cổng đó đang được dùng.
+   Ở lần khởi động đầu tiên trên database trống, Flyway chạy hai migration để tạo bốn bảng và seed danh mục demo. Hibernate kiểm tra schema trước khi Spring Boot báo `Started SmartTicketApplication`. Ở các lần sau, Flyway đọc `flyway_schema_history` để xác định migration đã áp dụng.
+
+   HTTP server mặc định dùng cổng `8080`. Có thể đặt `SERVER_PORT=8090` trước lệnh chạy nếu cổng `8080` đang được dùng.
 
 ## Kiểm thử và đóng gói
 
-Giữ MySQL đang chạy và nạp `.env` trong shell dùng để chạy các lệnh sau. Dừng ứng dụng bằng Ctrl+C trước khi chạy JAR nếu dùng cùng cổng.
+Từ thư mục chứa `pom.xml` và `.env`, chạy test và build trên MySQL riêng ở cổng `3307`. Compose project `smart-ticket-test` có volume riêng. Nếu cổng này đang được dùng, đổi `MYSQL_PORT` trong đoạn lệnh.
 
 ```bash
-./mvnw test
-./mvnw package
-java -jar target/smart-ticket-0.0.2.jar
+(
+  set -e
+  set -a
+  source ./.env
+  set +a
+  export MYSQL_DATABASE=smart_ticket_test
+  export MYSQL_PORT=3307
+  docker compose -p smart-ticket-test up -d --wait
+  ./mvnw test
+  ./mvnw package
+)
 ```
 
-Smoke test khởi động HTTP server trên một cổng ngẫu nhiên và chạy `SELECT 1` trên MySQL qua datasource của Spring Boot.
+Smoke test khởi động HTTP server trên cổng ngẫu nhiên và chạy `SELECT 1`. Repository tests kiểm tra seed, đọc ghi entity, unique constraint và khóa ngoại. Spring rollback các thay đổi dữ liệu của repository tests sau mỗi test. Dùng `docker compose -p smart-ticket-test down` để dừng MySQL test.
+
+Sau khi build, dùng cấu hình và MySQL của phần **Chạy local** để chạy `java -jar target/smart-ticket-0.0.3.jar`. Dừng ứng dụng đang chạy bằng Ctrl+C nếu cần dùng lại cùng cổng HTTP.
 
 Dùng `docker compose down` để dừng MySQL và giữ dữ liệu local. MySQL dùng các biến khởi tạo tài khoản khi volume còn trống. Nếu đã có dữ liệu, việc sửa mật khẩu trong `.env` cần đi kèm cập nhật mật khẩu trong MySQL.
 
