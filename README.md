@@ -1,10 +1,10 @@
 # SmartTicket
 
-**SmartTicket** là dự án demo hỗ trợ tiếp nhận, phân loại và xử lý yêu cầu hỗ trợ phần mềm, với AI đưa ra đề xuất để nhân viên kiểm duyệt. Mục tiêu: ôn Java 21 / Spring Boot / MySQL và trình bày năng lực tự động hóa một quy trình thực tế khi phỏng vấn.
+**SmartTicket** là ứng dụng Java 21 và Spring Boot đang được phát triển để giúp đội hỗ trợ phần mềm phân loại yêu cầu và chuyển từng yêu cầu đến đúng bộ phận. Theo thiết kế, AI sẽ đề xuất loại yêu cầu, mức ưu tiên và hướng xử lý để nhân viên xem xét trước khi quyết định.
 
 > **Trạng thái: v0.0.3 — Database Foundation.** Flyway tạo schema và seed danh mục sản phẩm, bộ phận. Spring Data JPA đọc và ghi dữ liệu trên MySQL.
 
-## Phạm vi V1
+## Phạm vi dự kiến cho V1
 1. Tạo Ticket.
 2. Danh sách, phân trang, tìm kiếm/lọc Ticket.
 3. Phân tích nội dung bằng AI (loại, tóm tắt, độ ưu tiên, hướng xử lý, bộ phận đề xuất).
