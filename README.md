@@ -18,20 +18,21 @@ Không có login, RBAC, email, microservices, upload PDF, real-time hoặc kiế
 Java 21, Spring Boot 3.x, Spring Data JPA, MySQL 8, Flyway, Thymeleaf + Bootstrap, Spring RestClient, JUnit 5/Mockito, Maven, Docker Compose.
 
 ## Tài liệu và thứ tự đọc
-1. [`docs/PRODUCT.md`](docs/PRODUCT.md) — WHAT: phạm vi và tiêu chí nghiệm thu.
-2. [`docs/BUSINESS_RULES.md`](docs/BUSINESS_RULES.md) — quy tắc nghiệp vụ.
-3. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — HOW: kiến trúc và dữ liệu.
-4. [`docs/ROADMAP.md`](docs/ROADMAP.md) — các mốc triển khai.
-5. [`AGENTS.md`](AGENTS.md) — ràng buộc cho Codex.
-6. [`docs/LEARNING.md`](docs/LEARNING.md) — nhật ký ôn tập.
+1. [`docs/PRODUCT.md`](smart-ticket/docs/PRODUCT.md) — WHAT: phạm vi và tiêu chí nghiệm thu.
+2. [`docs/BUSINESS_RULES.md`](smart-ticket/docs/BUSINESS_RULES.md) — quy tắc nghiệp vụ.
+3. [`docs/ARCHITECTURE.md`](smart-ticket/docs/ARCHITECTURE.md) — HOW: kiến trúc và dữ liệu.
+4. [`docs/ROADMAP.md`](smart-ticket/docs/ROADMAP.md) — các mốc triển khai.
+5. [`AGENTS.md`](smart-ticket/AGENTS.md) — ràng buộc cho Codex.
+6. [`docs/LEARNING.md`](smart-ticket/docs/LEARNING.md) — nhật ký ôn tập.
 
 ## Chạy local
 
 Cần JDK 21, Docker Engine và Docker Compose v2. Chạy các lệnh bên dưới bằng Bash tại thư mục chứa `pom.xml`. Maven Wrapper tải Maven 3.9.12 và kiểm tra checksum ở lần chạy đầu.
 
-1. Tạo cấu hình máy local.
+1. Từ thư mục gốc của repo, vào thư mục ứng dụng và tạo cấu hình máy local.
 
    ```bash
+   cd smart-ticket
    cp .env.example .env
    ```
 
@@ -80,4 +81,4 @@ Sau khi build, dùng cấu hình và MySQL của phần **Chạy local** để c
 
 Dùng `docker compose down` để dừng MySQL và giữ dữ liệu local. MySQL dùng các biến khởi tạo tài khoản khi volume còn trống. Nếu đã có dữ liệu, việc sửa mật khẩu trong `.env` cần đi kèm cập nhật mật khẩu trong MySQL.
 
-Khi làm việc cùng Codex, đọc `AGENTS.md` và tài liệu liên quan, sau đó lập kế hoạch và chờ duyệt trước mỗi milestone.
+Khi làm việc cùng Codex, đọc `smart-ticket/AGENTS.md` và tài liệu liên quan, sau đó lập kế hoạch và chờ duyệt trước mỗi milestone.
